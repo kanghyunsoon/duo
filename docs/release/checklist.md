@@ -18,6 +18,76 @@ MCP Registry 메타데이터(`server.json`, `mcpName`)와 등록 절차: [mcp-re
 | `pnpm release:verify-published` | publish **뒤** 확인(T21): registry의 name·version·integrity·license·engines·bin → 빈 npm 설정과 새 cache로 임시 prefix에 `npm install -g` → 설치된 파일 수(bundled `node_modules/` 포함, npm이 만든 `.bin` 제외)·LICENSE·runtime tree(0.2.1부터 설치 트리 = `dist/runtime-tree.json`, 그 전 version은 `npm-shrinkwrap.json` 존재) → PATH의 `duoctl --version`·`--version --json`·`--help` → 새 Git 저장소에서 `init`→`status` → origin의 `v<version>` tag commit → GitHub Release(draft 아님) → release channel(stable: dist-tag latest = version, GitHub Release prerelease 아님; prerelease: dist-tag next = version, latest는 stable version 그대로, GitHub Release prerelease) → `.dist/release-published.json`. 기대 integrity와 commit은 `--integrity`·`--commit` 또는 같은 version의 `.dist/release-candidate.json`. publish·tag·login을 하지 않고 npm credential을 읽지 않는다. CI와 `pnpm verify`에는 넣지 않는다 | 필요 |
 | `pnpm release:authorization` | publish **직전** 확인(H-81, T63; T60 사고 재발 방지): `.dist/release-candidate.json`의 version·commit에 대해 Human Decision 행(`docs/conflicts.md`의 H-n 행)이 전체 commit SHA와 정확한 version(0.3.0은 0.3.0-rc.6과 다름)을 담는지, `docs/release/checklist.md`에 그 version을 제목에 담고 commit(7자 이상)을 적은 절이 있는지, 두 파일에 program source처럼 보이는 줄(JavaScript처럼 시작하는 줄, fs require)이 없는지, 후보 commit 뒤로 `docs/` 밖이 바뀌지 않았는지 확인 → `.dist/release-authorization.json`. 기록은 working tree가 아니라 Git ref에서 읽는다: stable은 push된 `HEAD`(main), prerelease는 `origin/main`. 그래서 checklist의 해당 version 절(후보 SHA 포함)은 publish 전에 먼저 쓰고, publish 뒤 결과를 채운다 | 없음(Git만) |
 
+## 0.4.0-rc.2 (H-106, 2026-11-11 후보 확정, prerelease 미게시, dist-tag `next`, 후보 `117de18`)
+
+Prerelease on branch `next`(H-106): 0.4.0-rc.1 이후 `duoctl setup`, MCP index 자동 갱신과 index write lock, review snapshot 입력 불일치, re-export·P8a·template import 판정, `forbids.importer_paths`, 미지원 glob 거부, `--with-skill`, #151 Stage A, UI 복구를 담는다. H-106 exact target `117de1833f2579219c9dd84c454562ef5456b949`. `latest`는 0.3.5 그대로이고 `next`를 `main`에 merge하지 않는다. [release notes](https://github.com/kanghyunsoon/duo/blob/next/docs/release/notes-0.4.0-rc.2.md)
+
+- [x] version 0.4.0-rc.2, release lock(diff는 version 2줄, 67 packages), `server.json`, release notes, compatibility 0.4.0-rc.2 절(PR #202, 제품 소스 변경 없음)
+- [x] review: PR #202 kang987654 APPROVED on `d0aa3c4`, [Maintainer 최종 승인](https://github.com/kanghyunsoon/duo/pull/202#issuecomment-6761728895), kang987654 squash merge
+- [x] CI 3 OS: PR #202 `d0aa3c4` success, `next` `117de18` run 42785491529 success
+- [x] tarball 24,518,868 B(unpacked 114,717,957 B), 7,468 files, bundled 67, sha256 `4cdc5f2bdd07993fbf0452249464038366b7da950e52e20085eb6bb40a8ec387`, integrity `sha512-sI8kTCHxsAjCWJIiFxm1VzNhCnDyHjpxJ2EAReL8veZJwVYML4ViGyyW3pruKLlVELKi/Y5L7G74TDnF7L7hBg==`. 두 번의 preflight pack이 같은 bytes
+- [x] `release:preflight` READY on `next` `117de18`(2026-11-12 11:55 KST, Maintainer의 일반 PowerShell, 재부팅 직후, 절전 방지, `VITEST_MAX_WORKERS=3`): ready·codeReady·externalReady true, blockers 0, releaseChannel prerelease, branch next, upstream origin/next, dry-run tag next. verify 178 files·1,861 passed(13 skipped, 5 todo), grammar, benchmark smoke, 배포 E2E, conformance 122/0·C209 20/0, upgrade 0.2.0 → RC, 재현성 같음, secret·절대경로 0, license 비허용 0, notice 누락 0, artifact audit advisory 0, dry-run 7,468 = RC, integrity = 위 값. 테스트 생략·timeout 증가·소스·release script 변경 없음
+- [x] 이전 BLOCKED(2026-11-11~12, 같은 PC 네 번): UI 서버 test의 `listen EFAULT 127.0.0.1`. 같은 PC에서 Node와 .NET 모두 IPv4 loopback listen이 간헐적으로 실패했고(IPv6 `::1`은 0회), 재부팅 직후 사라졌다가 가동 시간과 nonpaged pool(974 → 1,437 MB)이 늘면 다시 나타났다. 한 번은 실행 중 PC 절전으로 conformance test 3건이 timeout. 제품 결함 근거 없음, 호스트 원인(드라이버)은 특정하지 못함
+- [x] npm: user `gudtnslwkd`, `@duo-director` member(role owner). 0.4.0-rc.2 미게시
+- [x] upgrade 0.3.5 → RC, 0.4.0-rc.1 → RC OK(ts·python·cpp·sparse: 이전 version의 current index가 RC에서 stale, index 한 번 뒤 current, Truth 불변). downgrade RC → 0.4.0-rc.1 OK
+- [x] security: artifact `release:audit` advisory 0, deprecated 0, artifact = lock. dev-only minimatch advisory는 #185(package에 없음)
+- [x] npm: 0.4.0-rc.2 미게시(404), dist-tags `latest` 0.3.5·`next` 0.4.0-rc.1
+- [ ] H-106 기록이 `origin/main`에 반영(별도 승인, `main-stable` 관리자 예외 1회)
+- [ ] `release:authorization` OK(이 기록이 `origin/main`에 반영된 뒤 `next` `117de18`에서 실행)
+- [ ] npm publish `--tag next`(검증한 tarball 그대로, 별도 최종 게시 승인과 사람의 2FA), tag `v0.4.0-rc.2`, GitHub prerelease, `release:verify-published`
+
+## 0.3.5 (H-97, 2026-10-28 stable data-safety patch, dist-tag `latest`, `v0.3.5` = `71644c8`)
+
+Stable data-safety patch on branch `main`(H-97): #104 수정(H-94)의 stable backport. 공개 0.3.4와 제품 소스가 같은 `main`(`013208e`)에서 hotfix branch `hotfix/0.3.5-issue-104`(PR #128)로 만들고 `main`을 그 commit으로 fast-forward했다. dependency·schema·migration 변경 없음, 0.4 기능 없음. External Validation 01은 정확히 0.2.1이다. H-97 exact target `71644c89a9ecb50baab98304c553effe378361cf`. [release notes](https://github.com/kanghyunsoon/duo/blob/main/docs/release/notes-0.3.5.md)
+
+- [x] 변경: `packages/integration/src/agents` 소스 4개(#113 backport, 0.4 launcher 줄 제외), test 3개, packed distribution E2E(#104 4건), version 0.3.5(release lock은 version 필드만, 67 packages), release notes, compatibility 0.3.5 절, docs index, README 링크, H-94 row
+- [x] review: 독립 review 없음(strdeok 예비군 부재). Maintainer 직접 검토와 1회 예외(H-97, [기록](https://github.com/kanghyunsoon/duo/pull/128#issuecomment-6461003745)). 독립 승인 아님
+- [x] CI 3 OS: PR #128 run 40623410672, `main` run 40634973645 success
+- [x] tarball `duo-director-cli-0.3.5.tgz` 24,405,990 B, 7,468 files, bundled 67, sha1 `965618d5a9efc28b8c59189e6248c11af62c4fd9`, sha256 `30e61c1338fc6c9af4de1f5c5335b95d50d91fe659e4352dabcd2ba58f65b59f`, integrity `sha512-QLlkBLWTipVZ6uCNQaheZlOWDio0EyYU+1Gst/HiOFtuqU4N84i/64lGLWdRI/mTyl1JxWDVXGa6eVvAb0L7Zw==`. T167 pack, preflight pack·재pack 모두 같은 bytes
+- [x] `release:preflight` READY on `main` `71644c8`(ready·codeReady·externalReady true, blockers 0, releaseChannel stable, branch main, upstream origin/main, dry-run tag latest, 0.3.5 미게시): verify 138 files·1,286 passed, grammar, benchmark smoke, 배포 E2E, conformance(98/0, C209 20/0), upgrade(0.2.0 → 0.3.5), audit(advisory 0), 재현성 같음, secret·절대경로 0, license 비허용 0, dry-run = RC. Windows `VITEST_MAX_WORKERS=3`(#98), `node scripts/release/preflight.mjs`(#90)
+- [x] upgrade 0.3.4 → 0.3.5, 0.2.0 → 0.3.5(T167, ts·python·cpp·sparse: Truth 불변, re-init 없음)
+- [x] #104 회귀: 공개 0.3.4는 설치 전부터 있던 파일 4개를 remove에서 지운다. 0.3.5는 같은 파일을 두 번의 install/remove 뒤에도 byte 그대로 남기고, 0.3.4가 설치한 통합은 아무 파일도 지우지 않는다(`keep <file> (no install record)`)
+- [x] security: artifact `release:audit` 0. Dependabot의 dev-only `vite`·`@vitest/mocker`·`source-map-js` advisory는 #91(package에 없음)
+- [x] H-97 기록(target `71644c8`)
+- [ ] `release:authorization` OK(H-97, 후보 뒤 변경은 `docs/`만). 그 commit의 `main` CI 3 OS success 뒤 publish
+- [ ] npm publish `@duo-director/cli@0.3.5` `--tag latest --access public`(검증한 tarball 그대로, 별도 최종 게시 승인과 사람의 2FA)
+- [ ] annotated tag `v0.3.5` → `71644c8`, GitHub Release "DUO 0.3.5"(prerelease 아님, tarball 첨부, asset sha256 = RC)
+- [ ] `release:verify-published` OK
+- [ ] registry 설치로 #104 확인, #104 close
+
+## 0.4.0-rc.1 (H-92, 2026-10-26 승인, prerelease 미게시, dist-tag `next`, `v0.4.0-rc.1` = `beac63a`)
+
+Prerelease on branch `next`: 0.3.4 이후의 Work map, UI local API, MCP annotation, launcher 검사와 0.3.4 보안 dependency를 담는다. H-92 exact target `beac63aee7b5df68ef463c82bfaa6bd7ce3baf2c`. `latest`는 0.3.4 그대로이고 `next`를 `main`에 merge하지 않는다. External Validation 01은 정확히 0.2.1이다. [release notes](https://github.com/kanghyunsoon/duo/blob/next/docs/release/notes-0.4.0-rc.1.md)
+
+- [x] version 0.4.0-rc.1, release lock(diff는 version 2줄, 67 packages, MCP SDK 2.3.1·zod 4.6.7), release notes, compatibility 0.4.0-rc.1 절(PR #87 6파일, 제품 소스 변경 없음)
+- [x] review: 독립 reviewer 부재로 Maintainer 직접 검토(https://github.com/kanghyunsoon/duo/pull/87#issuecomment-6405263572)와 단일 관리자 예외(https://github.com/kanghyunsoon/duo/pull/87#issuecomment-6405790538). 독립 APPROVED 없음
+- [x] CI 3 OS: PR #87 run 40176518181 success, `next` `beac63a` run 40251412375 success
+- [x] tarball 24,486,869 B(unpacked 114,587,452 B), 7,468 files, bundled 67, sha256 `a983e730…dfbb4f`. T140(`0acebeb`) pack, T147·T148 preflight pack과 재pack 모두 같은 bytes
+- [x] `release:preflight` READY on `next` `beac63a` — READY(T149, 2026-10-26: ready·codeReady·externalReady true, blockers 0, releaseChannel prerelease, branch next = next, upstream origin/next, dry-run tag next): verify 146/146 files·1,428 passed, grammar, benchmark smoke, 배포 E2E, conformance 118/0·C209 20/0, upgrade 0.2.0 → RC, audit 0, 재현성 같음, secret·절대경로 0, license 비허용 0, notice 누락 0, dry-run 7,468 = RC, npm scope member. 실행 조건: `VITEST_MAX_WORKERS=3`(GitHub windows-latest 4 vCPU의 vitest 기본값과 같음, 실행 중 fork worker 최대 3 실측). 테스트 생략·timeout 증가·소스·release script 변경 없음. 제한 없이(22 thread에서 21 worker) 돌린 T147·T148 preflight는 로컬 browser E2E timing으로 BLOCKED(#98, 미해결). #90 때문에 `node scripts/release/preflight.mjs`로 실행
+- [x] upgrade 0.2.0 → RC(T147·T148 preflight), 0.3.3·0.3.4 → RC(T140, 같은 tree)
+- [x] security: artifact `release:audit` 0, workspace `pnpm audit --prod` 0. dev-only vitest 계열 advisory는 #91
+- [x] H-92 기록(2026-10-26, Maintainer kanghyunsoon 승인(T152), target `beac63a`, PR #92 `main` docs 전용 갱신, `main-stable` 관리자 예외 1회, 독립 승인 없음)
+- [ ] `release:authorization` OK(이 기록이 `origin/main`에 반영된 뒤 `next` `beac63a`에서 실행)
+- [ ] npm publish `--tag next`, registry 검증, tag `v0.4.0-rc.1`, GitHub prerelease, `release:verify-published`(별도 Maintainer 승인 대상, 미실행)
+
+## 0.3.4 (H-93, 2026-10-25 stable security patch, dist-tag `latest`, `v0.3.4` = `76247bf`)
+
+Stable security patch on branch `main`(H-93): 번들 MCP SDK(client·server·core) 2.2.0 → 2.3.1, zod 4.6.5 → 4.6.7. 공개 0.3.3과 제품 소스가 같은 `main`(`9c17841`)에서 hotfix branch `release/0.3.4`(PR #89)로 만들고 `main`을 그 commit으로 fast-forward했다. 소스·schema·migration 변경 없음, 0.4 기능 없음. External Validation 01은 정확히 0.2.1이다. H-93 exact target `76247bfc218abdd1c3841f7c89181adb65d2acad`. [release notes](https://github.com/kanghyunsoon/duo/blob/main/docs/release/notes-0.3.4.md)
+
+- [x] 변경: dependency manifest 4개, `pnpm-lock.yaml`(dedupe, zod 4.6.5 없음), release lock(67 packages, version과 4개 dependency version만), version 0.3.4, release notes, compatibility 0.3.4 절, docs index, README 링크. `apps/`·`packages/` 소스 변경 없음
+- [x] 독립 review: PR #89 strdeok APPROVED on `76247bf`(registry integrity와 release lock 대조, bulk advisory 조회 0)
+- [x] CI 3 OS: PR #89 success, `main` run 40161280985 success
+- [x] tarball `duo-director-cli-0.3.4.tgz` 24,404,631 B, 7,468 files, bundled 67, sha1 `c770c36a3c9ebc446d625d1f30ff63dadf43946a`, sha256 `91a348e7c40604472b8f5d7f4728013ae3a7d36c2f79c56812d919cfcdaa0e2f`, integrity `sha512-51lEYiX0xzti8JHgbSvqlbhGoBzBhMe7tMOVIwsjkTerEomK8db1ixfV22rHoec6WOjEYcL2aGltAnSwVfArLg==`. T135 pack, T139 병합 전 재pack, preflight pack·재pack 모두 같은 bytes
+- [x] `release:preflight` READY on `main` `76247bf`(ready·codeReady·externalReady true, blockers 0, releaseChannel stable, branch main, upstream origin/main, dry-run tag latest, npm scope owner, 0.3.4 미게시): verify, grammar, benchmark smoke, 배포 E2E, conformance(98/0, C209 20/0), upgrade, audit(advisory 0), 재현성 같음, secret·절대경로 0, license 비허용 0, bundled notice 누락 0, dry-run 7,468 = RC. #90 때문에 `node scripts/release/preflight.mjs`로 실행
+- [x] upgrade 0.3.3 → 0.3.4, 0.2.0 → 0.3.4(T135, ts·python·cpp·sparse: Truth 불변, re-init 없음)
+- [x] security: artifact `release:audit` 0, workspace `pnpm audit --prod` 0. dev-only vitest 계열 advisory는 #91(package에 없음)
+- [x] H-93 기록(target `76247bf`)
+- [x] `release:authorization` OK(H-93, record HEAD `3b3c9af`, 후보 뒤 변경은 `docs/`만). 그 commit의 `main` CI(run 40163424251) 3 OS success 뒤 publish
+- [x] npm publish `@duo-director/cli@0.3.4` `--tag latest --access public`(검증한 tarball 그대로, 사람의 2FA 승인, 2026-10-25 08:1x UTC). 앞의 두 시도는 2FA 승인 세션이 만료돼 E404(`/-/v1/done`)로 끝났고 아무것도 게시되지 않았다(매번 registry에서 미게시 확인). registry 반영은 약 2분 늦었고 다시 게시하지 않고 기다렸다. shasum `c770c36a…`·integrity·fileCount 7,468·unpacked 114,312,642 B = RC, registry tarball sha256 `91a348e7…0e2f` = RC, `latest` = 0.3.4, `next` = 0.3.0-rc.6 그대로
+- [x] annotated tag `v0.3.4` → `76247bf`, GitHub Release "DUO 0.3.4"(draft 아님, prerelease 아님, GitHub latest release = v0.3.4, tarball 첨부, asset sha256 = RC)
+- [x] `release:verify-published` OK(problems 0, channel stable, dist-tags latest 0.3.4·next 0.3.0-rc.6, tag commit = H-93 target, 설치 파일 7,468·runtime tree 67). `node scripts/release/verify-published.mjs`로 실행(#90)
+- [x] registry 설치(`@duo-director/cli@latest`, 빈 prefix): `duoctl 0.3.4`, 번들 MCP SDK client·server·core 2.3.1, zod 4.6.7
+
 ## 0.3.3 (H-87, 2026-10-15 stable release, dist-tag `latest`, `v0.3.3` = `e4abe6a`)
 
 Stable UX patch on branch `main`(H-87): #14(검사하지 않는 constraint 표시, PR #18), #8(MCP 시작 지연 적재와 bridge 재확인 안내, PR #19), #15(init answers 오류, PR #20), #16(review의 정확한 위반 줄, PR #21), #3(a)(Codex trust·Claude Code 승인 안내, PR #22)만 담는다. version commit을 PR로 검토한 뒤 `next`와 `main`을 같은 commit으로 fast-forward한다. 새 규칙·검사 없음, dependency·schema·migration 변경 없음. External Validation 01은 정확히 0.2.1이다. H-87 exact target `e4abe6afad061a6ab8f23e3ae0ae32118521de24`. [release notes](https://github.com/kanghyunsoon/duo/blob/main/docs/release/notes-0.3.3.md)

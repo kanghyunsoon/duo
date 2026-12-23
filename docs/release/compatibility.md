@@ -150,6 +150,31 @@
 | Behavior correction | JSON 문법 오류가 있는 가장 가까운 `tsconfig.json`·`jsconfig.json`(#205): Windows에서 `duoctl init`·`duoctl index`가 TypeScript `Debug Failure`로 실패하던 것(CLI `CLI_USAGE_INVALID`, exit 1)을 고쳐, 의미 오류만 있는 config처럼 index를 끝내고 그 config의 `TSCONFIG_INVALID`(warning)를 index state에 남긴다. 다른 OS는 이전에도 같았다. 같은 config에서 위치만 다른 같은 문장의 오류는 메시지에 위치가 없어 한 번만 남긴다. 해석 결과·graph·index-state 형식·`duo.*/1` 그대로 |
 | 오류 분류 | CLI가 명령의 예상하지 못한 예외를 새 진단 `CLI_INTERNAL_ERROR`(error, additive)로 보고한다(#220). 0.4.0-rc.2까지는 `CLI_USAGE_INVALID`였다. 종료 코드 1, `--json` envelope 모양, `CliFailure`가 가진 원래 코드, 실제 명령줄 오류의 `CLI_USAGE_INVALID`, setup의 `applied`·`resume`은 같다. 메시지의 알려진 credential 형식은 `[REDACTED]`로 바뀐다. crash를 `CLI_USAGE_INVALID`로 맞추던 script는 새 코드를 보게 된다 |
 
+## 0.3.5 변경 분류 (T167, #104 data-safety patch)
+
+0.3.4 → 0.3.5. `duoctl install remove`의 파일 보존 수정(#104, H-94)만 있다. 설치 전부터 있던 빈 `.mcp.json`·0 byte `CLAUDE.md`·`AGENTS.md`·빈 `.codex/config.toml`을 지우던 동작을 고친다.
+
+| 분류 | 내용 |
+|---|---|
+| Behavior correction | install이 `.duo-project/runtime/agent-integration/<agent>.json`(`duo.agent-file-ownership/1`, Git 제외 runtime)에 파일별 `existedBefore`·`preSha256`·`backup`·`postSha256`을 기록한다. remove는 DUO가 만들었고 설치 뒤 바뀌지 않은 파일만 삭제하고, 설치 전부터 있던 파일은 삭제하지 않는다(바뀌지 않았고 backup digest가 맞으면 원본 byte 복원) |
+| Older installs | 0.3.4 이하가 설치한 통합에는 기록이 없다. 0.3.5 remove는 파일을 지우지 않고 DUO 항목·블록만 빼며 `keep <file> (no install record)` 경고를 낸다. 0.3.4가 만든 파일도 빈 파일로 남고, 기존 `.mcp.json`은 값은 같지만 두 칸 들여쓰기로 다시 쓰일 수 있다(H-94 (10)) |
+| Runtime | release lock은 0.3.4와 같은 67개 package이며 바뀐 것은 version뿐이다. install script 없음 |
+| Unchanged | Truth schema, Decision Lock, 모든 `/1` 형식(`duo.agent-integration-plan/1` 포함, 남기는 파일은 기존 `modify`), MCP tool 9개의 이름·schema·annotation, UI API, CLI 명령·옵션·종료 코드, Graph 형식. review·context·Decision 결과는 0.3.4와 같다. `next`의 launcher 변경(#40)은 포함하지 않는다 |
+| Migration | 없음. agent 설정을 다시 쓸 필요가 없다 |
+| Downgrade | 0.3.4는 같은 Truth를 읽고 ownership 기록을 무시하지만 #104가 있다 |
+
+
+## 0.3.4 변경 분류 (T135, security patch)
+
+0.3.3 → 0.3.4. 보안 dependency patch만 있다. 번들된 `@modelcontextprotocol/client`·`server`·`core` 2.2.0 → 2.3.1(GHSA-jm63-cq47-j5jp, GHSA-46jr-4wx8-v453, GHSA-rvq5-wwqv-78pq, GHSA-6prh-2h8m-c8cw), `zod` 4.6.5 → 4.6.7(GHSA-mrhx-c7xc-m3w5).
+
+| 분류 | 내용 |
+|---|---|
+| Runtime | release lock은 같은 67개 package이며 바뀐 것은 위 네 version뿐이다. install script 없음. MCP SDK license가 MIT에서 Apache-2.0으로 바뀌었고 THIRD_PARTY_NOTICES.md에 반영된다 |
+| Unchanged | Truth schema, Decision Lock, 모든 `/1` 형식, MCP tool 9개의 이름·schema·annotation, UI API, CLI 명령·옵션·종료 코드, Graph 형식. review·context·Decision 결과는 0.3.3과 같다 |
+| Migration | 없음. index는 current로 남고 agent 설정을 다시 쓸 필요가 없다 |
+| Downgrade | 0.3.3은 같은 Truth를 읽지만 advisory가 있는 dependency를 번들한다 |
+
 ## 0.3.3 변경 분류 (T78, H-87)
 
 0.3.2 → 0.3.3. UX·안정성 patch(H-87). 새 규칙과 새 검사 종류, dependency 변경, 형식 major 변경은 없다. review의 verdict·claim·evidence·gap, context, Decision 결과는 0.3.2와 같다(T77에서 같은 저장소·같은 변경으로 나란히 확인).
