@@ -293,6 +293,7 @@ Please report vulnerabilities through GitHub Private Vulnerability Reporting, no
 ## Documentation
 
 - [Documentation map](docs/README.md) (the design documents are written in Korean)
+- [0.4.0 candidate notes (unpublished)](docs/release/notes-0.4.0.md)
 - [Release notes 0.3.5](docs/release/notes-0.3.5.md) · [0.3.4](docs/release/notes-0.3.4.md) · [0.3.3](docs/release/notes-0.3.3.md) · [0.3.2](docs/release/notes-0.3.2.md) · [0.3.1](docs/release/notes-0.3.1.md) · [0.3.0](docs/release/notes-0.3.0.md) · [0.2.2](docs/release/notes-0.2.2.md) · [0.2.1](docs/release/notes-0.2.1.md) · [0.2.0](docs/release/notes-0.2.0.md) · [Compatibility](docs/release/compatibility.md) · [Product contract](docs/release/product-contract.md) · [Release checklist](docs/release/checklist.md)
 - Decision Compliance Benchmarks: [1](docs/benchmarks/decision-compliance-01.md) · [2](docs/benchmarks/decision-compliance-02.md) · [Performance benchmark](docs/performance-benchmark.md)
 - [Product vision](docs/00-product-vision.md) · [Requirements](docs/01-requirements.md) · [Architecture](docs/02-system-architecture.md) · [ADRs](docs/adr/README.md)

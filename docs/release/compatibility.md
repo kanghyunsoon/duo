@@ -141,9 +141,12 @@
 | Downgrade | 0.4.0-rc.1·0.3.x는 `importer_paths`가 없으면 같은 Truth를 읽고 위 경우에 이전 판정을 낸다. 0.4.0-rc.1·0.3.4에는 소유권 기록이 없고 #104가 있다. 0.3.5는 skill 대상이 든 기록을 invalid로 보고 지우지 않는다. 0.3 Truth의 floor는 그대로 0.2.2 |
 | Known limitation | #160 Stage 2 미완료(snapshot을 직접 분석하지 않고 판정 입력이 다르면 `REVIEW_SNAPSHOT_MISMATCH`), #151 Stage B 미포함(Git이 무시하거나 `index.exclude`가 뺀 `tsconfig.json`·`jsconfig.json`을 index 뒤에 만들면 index가 stale이 되지 않고 MCP 자동 갱신도 일어나지 않는다. `duoctl index`를 실행하면 #192(Stage A)로 다시 해석된다), 30초는 현재 측정에 근거한 초기값, 실제 agent 승인 UX·Claude Code의 skill 작업 중 로딩·접근성 수동 검증(#73·#101) 미완료, rc.1의 launcher·redaction 한계와 #7(README 무관 수정의 WARN) 그대로, Windows에서 가장 가까운 `tsconfig.json`·`jsconfig.json`에 JSON 문법 오류가 있으면 `TSCONFIG_INVALID` 대신 index가 TypeScript `Debug Failure`로 실패(#205, 0.4.0-rc.1·0.3.5에도 있음) |
 
-## 0.4.0-rc.2 이후 `next` 변경 (미출시)
+## 0.4.0 정식 출시 후보 (미출시)
 
-다음 release에 들어갈 `next`의 변경. release 때 그 version 절로 옮긴다.
+0.3.5에서 올라갈 때는 위 RC.1과 RC.2 변경도 적용된다. 아래는 RC.2 이후 변경이다.
+
+- UI에서 한국어와 영어를 선택하고 세션 파일 그래프를 미리 볼 수 있다. 대기 중인 Decision의 확정 권한을 두 언어로 안내한다(#214, #218, #232).
+- 프로세스마다 각 Tree-sitter 문법을 한 번만 불러온다(#227). 배포 의존성 cross-spawn은 7.0.6에서 7.1.2로 갱신한다.
 
 | 분류 | 내용 |
 |---|---|
