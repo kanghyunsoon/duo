@@ -130,7 +130,9 @@ describe("T40 RC blockers: partial Truth fails closed (N1), forbids scope is sta
   });
 
   it("H-82 Group A: a lock mismatch committed before the review range, a lifecycle retirement and a Decision-like Markdown fail closed on every surface", async () => {
-    // The change still breaks D-001 (src/reports/export.ts imports legacy-db). Each tampered state is committed, so it is outside the reviewed diff.
+    // Keep the violating import in the reviewed diff even when this test runs alone.
+    p.write("src/reports/export.ts", REPORT);
+    // Each tampered state is committed, so it is outside the reviewed diff.
     const D1 = ".duo-project/decisions/D-001.yaml";
     const tampered: [string, () => void, string, string][] = [
       ["C262 weakened enforcement, old lock", () => p.write(D1, confirmed.replace("enforcement: block", "enforcement: warn")), "DECISION_INTEGRITY_INVALID", "no longer matches lock.digest"],
