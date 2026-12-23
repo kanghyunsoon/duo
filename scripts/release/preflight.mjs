@@ -11,6 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { allowedPackageFile, uiFont } from "./package-files.mjs";
 import { channelPolicy, gitPolicyBlockers, publishArgs } from "./channel.mjs";
 import { DIST, gitState, npm, pnpm, readJson, REGISTRY, ROOT, run, sha256, stagedFiles } from "./common.mjs";
 
@@ -102,7 +103,6 @@ const pkg = { name: manifest.name, version: manifest.version, description: manif
 for (const field of ["name", "version", "description", "license", "repository", "homepage", "bugs", "bin", "engines", "files", "dependencies"]) if (pkg[field] === undefined) block("metadata-" + field, "package.json has no " + field);
 if (manifest.name !== "@duo-director/cli") block("package-name", "the package name must stay @duo-director/cli");
 if (manifest.version !== repoCli.version) block("version-source", "the packed version differs from apps/cli/package.json");
-const allow = /^(package\.json|README\.md|LICENSE|dist\/THIRD_PARTY_NOTICES\.md|dist\/runtime-tree\.json|dist\/duoctl\.js|dist\/cli-[A-Z0-9]+\.js|dist\/grammars\/(tree-sitter-[a-z_]+\.wasm|LICENSE-tree-sitter-[a-z-]+|grammars\.json)|dist\/ui\/(index\.html|app\.js|app\.css))$/u;
 
 // ---- the release-locked runtime tree (C163, C242, H-65): carried by the package, recorded in dist/runtime-tree.json ----
 // node_modules/ may hold only the packages the runtime tree records, each with exactly its recorded files (content hash);
@@ -127,7 +127,8 @@ const runtimeTree = {
 };
 runtimeTree.ok = runtimeTree.present && runtimeTree.format === "duo.runtime-tree/1" && runtimeTree.delivery === "bundleDependencies" && runtimeTree.packages > 0 && runtimeTree.lockMatches && runtimeTree.lockSha256Matches && runtimeTree.bundleDependenciesMatch && runtimeTree.contentMismatch.length === 0;
 if (!runtimeTree.ok) block("runtime-tree", "the packed runtime tree is not the release lock carried byte for byte: " + JSON.stringify({ ...runtimeTree, contentMismatch: runtimeTree.contentMismatch.slice(0, 5) }));
-const unexpected = Object.keys(candidate.files).filter((f) => (f.startsWith("node_modules/") ? !treeByPath.has(ownerOf(f)?.path) : !allow.test(f)));
+const unexpected = Object.keys(candidate.files).filter((f) => (f.startsWith("node_modules/") ? !treeByPath.has(ownerOf(f)?.path) : !allowedPackageFile(f, candidate.files[f])));
+if (!Object.hasOwn(candidate.files, uiFont)) block("ui-font-missing", "missing required UI asset: " + uiFont);
 if (unexpected.length > 0) block("allowlist", "files outside the allowlist: " + unexpected.join(", "));
 const secretPatterns = [
   ["openai-key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}/u], ["npm-token", /\bnpm_[A-Za-z0-9]{36}\b/u], ["github-token", /\bgh[pousr]_[A-Za-z0-9]{36}\b/u],
